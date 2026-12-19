@@ -73,6 +73,7 @@ b, strong { color: var(--ink); }
 .authors .names a { color: var(--blue-5); }
 .authors sup { font-size: .7em; margin-left: 1px; color: var(--text); }
 .authors .affil { margin-top: 6px; font-size: 1.05rem; color: var(--text); }
+.authors .corr { margin-top: 2px; font-size: .92rem; color: var(--muted); }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 9px 15px; border-radius: 999px;
