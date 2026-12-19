@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncTAP</title>
+<meta name="description" content="SyncTAP: Tracking Any Point from Unsynchronized Multi-View Videos. Joint estimation of sub-frame per-view time offsets and 2D/3D point trajectories.">
+<meta property="og:title" content="SyncTAP: Tracking Any Point from Unsynchronized Multi-View Videos">
+<meta property="og:description" content="Joint estimation of sub-frame per-view time offsets and one-to-one correspondent 2D/3D trajectories from unsynchronized multi-view videos.">
+<meta property="og:image" content="static/images/figure1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ======================= NAV (shown after scrolling past the title) ======================= -->
+<nav class="nav" id="nav" aria-label="Sections">
+  <div class="container">
+    <a class="brand" href="#top"><img src="static/images/synctap_mark.svg" alt="">SyncTAP</a>
+    <ul>
+      <li><a href="#task">Task</a></li>
+      <li><a href="#video">Video</a></li>
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#trajectory-demo">Interactive</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#mvkubric2">MV-Kubric2</a></li>
+      <li><a href="#bibtex">BibTeX</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ======================= HERO ======================= -->
+<header class="hero" id="top">
+  <svg class="hero-streams" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M-20 120 C 220 60, 380 200, 620 140 S 1060 40, 1420 130" stroke="#cfe6ff"/>
+    <path d="M-20 200 C 260 150, 420 280, 700 220 S 1100 140, 1420 220" stroke="#e1efff" style="animation-duration:8s"/>
+    <path d="M-20 420 C 240 360, 460 480, 720 420 S 1120 330, 1420 420" stroke="#cfe6ff" style="animation-duration:7s"/>
+    <path d="M-20 500 C 300 450, 520 560, 780 500 S 1160 420, 1420 500" stroke="#e1efff" style="animation-duration:9s"/>
+  </svg>
+  <div class="container">
+    <div class="title-row">
+      <svg class="mark" id="mark" viewBox="0 0 124 160" aria-hidden="true"><defs><linearGradient id="tapG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5f9e"/><stop offset="1" stop-color="#0d2b4f"/></linearGradient><linearGradient id="tapTxt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b9bff"/><stop offset="1" stop-color="#0b4fbf"/></linearGradient></defs><g><g fill="url(#tapG)"><rect x="3" y="30" width="7" height="24" rx="2.5"/><rect x="8" y="35" width="30" height="14" rx="3"/><rect x="34" y="27" width="30" height="30" rx="8"/><rect x="44.5" y="14" width="9" height="15" rx="2"/><rect x="27" y="7" width="44" height="9" rx="4.5"/><rect x="83" y="58" width="18" height="7" rx="2.5"/></g><path d="M62 42H80Q92 42 92 54V60" fill="none" stroke="url(#tapG)" stroke-width="13"/><path d="M40 33h12" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><line x1="62" y1="138" x2="120" y2="138" stroke="#a9c2de" stroke-width="1.4" stroke-dasharray="3 3" id="mk-sync"/><path d="M92 66C90 92 80 114 75 152" fill="none" stroke="#8ecfff" stroke-width="3" stroke-linecap="round"/><path d="M92 66C92.5 95 91.5 122 92 152" fill="none" stroke="#3d9bff" stroke-width="3" stroke-linecap="round"/><path d="M92 66C94 92 104 114 109 152" fill="none" stroke="#1560d0" stroke-width="3" stroke-linecap="round"/><circle cx="86.73" cy="96" r="4.2" fill="#8ecfff" fill-opacity=".38" stroke="#fff" stroke-width="1.4" class="mk-static"/><circle cx="91.91" cy="120" r="4.2" fill="#3d9bff" fill-opacity=".38" stroke="#fff" stroke-width="1.4" class="mk-static"/><circle cx="100.00" cy="107" r="4.2" fill="#1560d0" fill-opacity=".38" stroke="#fff" stroke-width="1.4" class="mk-static"/><circle cx="77.17" cy="138" r="4.6" fill="#8ecfff" stroke="#fff" stroke-width="1.6" class="mk-static"/><circle cx="91.86" cy="138" r="4.6" fill="#3d9bff" stroke="#fff" stroke-width="1.6" class="mk-static"/><circle cx="106.83" cy="138" r="4.6" fill="#1560d0" stroke="#fff" stroke-width="1.6" class="mk-static"/></g><g id="mk-drops"></g></svg>
+      <h1 class="wordmark"><span class="sync">Sync</span><span class="tap">TAP</span></h1>
+    </div>
+    <h2 class="subtitle">Tracking Any Point from Unsynchronized Multi-View Videos</h2>
+    <p class="venue">ICLR 2027</p>
+
+    <div class="authors">
+      <div class="names">
+        <span><a href="https://semyeong-yu.github.io/" target="_blank" rel="noopener">Semyeong Yu</a><sup>1</sup></span>
+        <span><a href="https://sites.google.com/view/jaehomoon/" target="_blank" rel="noopener">Jaeho Moon</a><sup>1</sup></span>
+        <span><a href="https://www.viclab.kaist.ac.kr/" target="_blank" rel="noopener">Munchurl Kim</a><sup>1</sup></span>
+      </div>
+      <div class="affil"><sup>1</sup>Korea Advanced Institute of Science and Technology (KAIST)</div>
+    </div>
+
+    <div class="links">
+      <span class="btn tbd" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        Paper <span class="soon">TBD</span></span>
+      <span class="btn tbd" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+        Code <span class="soon">TBD</span></span>
+      <span class="btn tbd" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        MV-Kubric2 Dataset <span class="soon">TBD</span></span>
+      <a class="btn" href="static/videos/demo.mp4" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        Demos</a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>
+        BibTeX</a>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 38 C 240 6, 480 6, 720 34 S 1200 66, 1440 30 V70 H0 Z" fill="#f5f9fe"/>
+    <path d="M0 38 C 240 6, 480 6, 720 34 S 1200 66, 1440 30" fill="none" stroke="#cfe6ff" stroke-width="2"/>
+  </svg>
+</header>
+
+<!-- ======================= TEASER ======================= -->
+<section class="soft" style="padding-top: 20px;">
+  <div class="container">
+    <p class="tldr"><span class="tag">TL;DR</span>SyncTAP jointly estimates <b>sub-frame per-view time offsets</b> and <b>one-to-one correspondent 2D/3D trajectories</b> from unsynchronized multi-view videos.</p>
+    <figure class="figure card">
+      <img src="static/images/figure1.jpg" width="2400" height="1026" alt="Figure 1: unsynchronized multi-view videos, frame-level synchronization as preprocessing versus SyncTAP's joint sub-frame synchronization and tracking, and a radar chart of synchronization and 3D tracking metrics." loading="eager">
+      <figcaption><b>Figure 1.</b> (a) We introduce <b>SyncTAP</b>, a novel unified framework that jointly estimates sub-frame-level time offsets and high-fidelity one-to-one correspondent 2D/3D trajectories for unsynchronized multi-view videos. (b) SyncTAP outperforms the baseline for both synchronization and 3D tracking.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================= TASK ======================= -->
+<section id="task">
+  <div class="container">
+    <h2 class="sec-title">Task</h2>
+    <p class="sec-lead">From unsynchronized multi-view videos with known cameras and depth, SyncTAP recovers when each video was recorded (per-view time offsets) and tracks every query point in all views and in 3D, with one-to-one correspondence.</p>
+    <div class="task">
+      <button class="icon-btn task-play" id="task-play" aria-label="Pause" title="Pause">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+      </button>
+      <div class="task-block">
+        <div class="task-head"><span class="io">Input</span>Unsynchronized multi-view videos</div>
+        <canvas id="task-in" width="318" height="392" aria-label="Three unsynchronized input videos played by frame index"></canvas>
+        <div class="task-extra">+ camera parameters (K, E), depth maps, 2D/3D query points</div>
+      </div>
+      <div class="task-arrow" aria-hidden="true">
+        <svg class="arr" viewBox="0 0 60 16"><path d="M2 8h50" stroke="#8ecfff" stroke-width="3" stroke-linecap="round"/><path d="M46 2l10 6-10 6" fill="none" stroke="#3d9bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img src="static/images/synctap_mark.svg" alt="">
+        <b>SyncTAP</b>
+        <svg class="arr" viewBox="0 0 60 16"><path d="M2 8h50" stroke="#8ecfff" stroke-width="3" stroke-linecap="round"/><path d="M46 2l10 6-10 6" fill="none" stroke="#3d9bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="task-block">
+        <div class="task-head"><span class="io out">Output</span>Time offsets and one-to-one 2D/3D trajectories</div>
+        <canvas id="task-out" width="640" height="392" aria-label="Output: per-view time offsets, 2D trajectories in every view and 3D trajectories"></canvas>
+        <div class="task-extra">① per-view time offsets τ<sub>v</sub> · ② 2D trajectories in every view · ③ 3D trajectories; one color = one point</div>
+      </div>
+    </div>
+    <p class="note" style="text-align:center"><b style="color:#e69a00">★</b> marks the same moment (the toy hits the ground): at different frames in the input videos, at one time after synchronization.<br>Illustration on an MV-Kubric2 scene with ground-truth trajectories; the time offsets are simulated.</p>
+  </div>
+</section>
+
+<!-- ======================= VIDEO ======================= -->
+<section class="soft" id="video">
+  <div class="container">
+    <h2 class="sec-title">Demo Video</h2>
+    <p class="sec-lead">3D trajectories projected onto novel viewpoints that are not among the 4 unsynchronized input views.</p>
+    <figure class="figure card video-wrap">
+      <video controls preload="metadata" playsinline poster="static/images/demo_poster.jpg">
+        <source src="static/videos/demo.mp4" type="video/mp4">
+        Your browser does not support HTML5 video. <a href="static/videos/demo.mp4">Download the video</a>.
+      </video>
+      <figcaption>Qualitative comparison on five scenes: <b>Ground-Truth</b>, <b>No Sync. + MVTracker</b>, <b>VisualSync + MVTracker</b>, and <b>Ours (SyncTAP)</b>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================= ABSTRACT + HIGHLIGHTS ======================= -->
+<section id="abstract">
+  <div class="container">
+    <h2 class="sec-title">Abstract</h2>
+    <div class="text justify">
+      <p>Multi-view 3D point tracking is an important prior to understand dynamic 3D scenes, but typically assumes temporally aligned input videos. Even small time offsets collapse the underlying epipolar geometry, disrupting cross-view feature aggregation and severely degrading tracking performance. We propose <b>SyncTAP</b>, the first unified tracking framework that jointly estimates sub-frame per-view time offsets and high-fidelity one-to-one correspondent 2D/3D trajectories from unsynchronized multi-view videos. First, our <i>Epipolar-based Time Offset Initialization (EpiInit)</i> analytically finds initial time offsets using an epipolar constraint and a 2nd-order Taylor approximation. Then, a transformer-based refinement stage alternates two operations: (i) an <i>Epipolar-based Time Offset Refinement (EpiRef)</i> module updates time offsets via Sampson error landscapes; (ii) a <i>Spatio-Temporal-Cross-View (STCV) attention</i> module refines 2D/3D trajectories by introducing novel attention layers for robust feature aggregation under temporal misalignment. This joint optimization yields a mutually beneficial cycle between synchronization accuracy and tracking accuracy. Extensive experiments demonstrate that our SyncTAP achieves sub-frame synchronization accuracy, <i>significantly</i> outperforming SOTA visual-based synchronization method and establishing a robust new baseline for multi-view tracking under unsynchronized conditions.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">30.2 ms</div><div class="lbl">Synchronization error</div><div class="sub">δ<sub>mean</sub> on MV-Kubric2 (0.36 frames at 12 fps) for inputs offset by 351.1 ms on average</div></div>
+      <div class="stat"><div class="num">−68.0%</div><div class="lbl">vs. VisualSync</div><div class="sub">δ<sub>mean</sub> 94.4 → 30.2 ms on MV-Kubric2</div></div>
+      <div class="stat"><div class="num">5 / 5</div><div class="lbl">Benchmarks, best sync</div><div class="sub">MV-Kubric2, Panoptic Studio, DexYCB, 3D-POP and Harmony4D, in all five sync metrics</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INTERACTIVE: READING TIME FROM A TRAJECTORY ======================= -->
+<section class="soft" id="trajectory-demo">
+  <div class="container">
+    <h2 class="sec-title">Reading Time from a Trajectory</h2>
+    <p class="sec-lead">A point seen by two cameras at the same instant must lie on corresponding epipolar lines. With unsynchronized videos it does not, but its trajectory tells <i>when</i> it will. Drag the candidate offset: the epipolar error vanishes only at the true offset, the geometric cue that SyncTAP's EpiInit and EpiRef build on.</p>
+
+    <div class="demo" id="demo">
+      <div class="demo-views">
+        <div class="view-panel"><canvas id="cv-i" width="512" height="512" aria-label="Reference view with the ground-truth trajectory"></canvas><span class="view-label">Reference view</span></div>
+        <div class="view-panel"><canvas id="cv-j" width="512" height="512" aria-label="Unsynchronized view with the epipolar line"></canvas><span class="view-label">Unsynchronized view</span></div>
+      </div>
+      <div class="landscape"><canvas id="cv-land" width="980" height="190" aria-label="Epipolar error over candidate time offsets"></canvas></div>
+      <div class="demo-controls">
+        <label class="slider-row">Candidate offset τ
+          <input type="range" id="tau" min="-6" max="6" step="0.01" value="0">
+          <output id="tau-out">0.00 frames</output>
+        </label>
+        <div class="demo-buttons">
+          <button class="icon-btn" id="btn-play" aria-label="Play" title="Play">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+          </button>
+          <button class="ctrl" id="btn-reset">Reset τ = 0</button>
+          <button class="ctrl" id="btn-new">New offset</button>
+        </div>
+      </div>
+      <div class="demo-readout">
+        <span>Epipolar error √E<sub>Sam</sub> <b id="ro-err">–</b></span>
+        <span>Error to GT offset <b id="ro-gt">–</b></span>
+      </div>
+      <div class="legend">
+        <span><i style="border-color:#3d9bff"></i><span>ground-truth trajectory, dots = frames</span></span>
+        <span><i class="dot" style="background:#0f2d52"></i><span>reference point x<sub>i</sub></span></span>
+        <span><i class="dash" style="border-color:#e0457b"></i><span>epipolar line of x<sub>i</sub></span></span>
+        <span><i class="dot" style="background:#1a73e8"></i><span>x<sub>j</sub> at candidate τ</span></span>
+        <span><i class="dot" style="background:#9fb0c4"></i><span>x<sub>j</sub> without sync (τ = 0)</span></span>
+      </div>
+      <p class="note">Ground-truth trajectory of one point in two of the ten views of an MV-Kubric2 scene (12 fps); the offset of the second view is simulated and sub-frame candidates interpolate the trajectory. Press ▶ to play the scene.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= METHOD ======================= -->
+<section id="method">
+  <div class="container">
+    <h2 class="sec-title">Method</h2>
+    <p class="sec-lead">Given V unsynchronized videos with known cameras, depth maps and 2D/3D queries, SyncTAP estimates per-view time offsets, world-space 3D trajectories and per-view 2D trajectories in two stages: Initialization and Refinement.</p>
+    <figure class="figure card">
+      <img src="static/images/mainpipeline.jpg" width="2400" height="1049" alt="Overall pipeline of SyncTAP: unsynchronized multi-view videos, EpiInit, EpiRef module, STCV attention network, and final predictions." loading="lazy">
+      <figcaption><b>Figure 2. Overall pipeline of SyncTAP.</b> For unsynchronized videos, our framework jointly estimates (i) sub-frame per-view time offsets and (ii) one-to-one correspondent 2D/3D trajectories in two stages, where the initialization stage is <b>EpiInit</b>, and the refinement stage alternates between the <b>EpiRef</b> module and the <b>STCV</b> attention network.</figcaption>
+    </figure>
+
+    <div class="modules">
+      <div class="module">
+        <span class="stage">Initialization</span>
+        <div class="head"><h3>EpiInit</h3><span class="full">Epipolar-based Time Offset Initialization</span></div>
+        <p><b>Pairwise-fitting.</b> A 2nd-order Taylor series approximation of each 2D track predicts when x<sub>j</sub> crosses the epipolar line of x<sub>i</sub>, giving a closed-form sub-frame offset for every valid point pair, without an exhaustive temporal search:</p>
+        <div class="eq">$$\Big(\mathbf{x}_j + \mathbf{v}_j T_{ij} + \tfrac{1}{2}\mathbf{a}_j T_{ij}^2\Big)^{\!\top}\mathbf{F}_{ij}\,\mathbf{x}_i \approx 0$$</div>
+        <div class="eq">$$\Rightarrow\;\; T_{ij} = \frac{-2C}{B + \operatorname{sign}(B)\sqrt{B^2-4AC}}$$</div>
+        <p class="eq-note">with A = ½ a<sub>j</sub><sup>⊤</sup>F<sub>ij</sub>x<sub>i</sub>, B = v<sub>j</sub><sup>⊤</sup>F<sub>ij</sub>x<sub>i</sub>, C = x<sub>j</sub><sup>⊤</sup>F<sub>ij</sub>x<sub>i</sub>, where v<sub>j</sub> and a<sub>j</sub> are the velocity and acceleration of the track.</p>
+        <p><b>Global-fitting.</b> The mode of an orthogonality-weighted histogram gives one offset per view pair, and a weighted Laplacian solve turns all pairs into per-view offsets (Camera 1 is the reference):</p>
+        <div class="eq">$$E(\Delta\tau^0) = \sum_{j=1}^{V}\sum_{i\neq j} W_{ij}\big(\Delta\tau^0_i - \Delta\tau^0_j - T_{ij}\big)^2$$</div>
+        <p>The two steps alternate until convergence; most MV-Kubric2 samples converge within about 4 iterations.</p>
+      </div>
+      <div class="module">
+        <span class="stage">Refinement · time offsets</span>
+        <div class="head"><h3>EpiRef</h3><span class="full">Epipolar-based Time Offset Refinement</span></div>
+        <p>Around the current estimate, candidates τ<sub>j</sub><sup>(m)</sup> + δ·s are scored by the Sampson error of view j against every other view, forming a local epipolar landscape, analogous to the local correlation landscapes of recent 2D point trackers:</p>
+        <div class="eq">$$E_{\text{Sam}} = \frac{\big(\mathbf{x}_j(t_{\text{cand}})^{\top}\mathbf{F}_{ij}\,\mathbf{x}_i(t_i)\big)^2}{\|\mathbf{F}_{ij}\mathbf{x}_i(t_i)\|_{1,2}^2 + \|\mathbf{F}_{ij}^{\top}\mathbf{x}_j(t_{\text{cand}})\|_{1,2}^2}$$</div>
+        <p>The pairwise landscapes are embedded and summed per view, concatenated with the current offset and the number of views sharing valid point pairs, and a view-attention layer predicts the residual Δτ<sub>j</sub><sup>(m+1)</sup>.</p>
+      </div>
+      <div class="module">
+        <span class="stage">Refinement · STCV attention · 2D</span>
+        <div class="head"><h3>CVTAL</h3><span class="full">Cross-View Temporal Attention Layer</span></div>
+        <p>MV-TAP attends across views at the same frame index, but unsynchronized frames with the same index no longer share a timestamp. CVTAL lets each 2D view attend to a local temporal neighborhood (±ρ frames) of the other views under the current offsets τ<sub>v</sub><sup>(m)</sup>. This cross-view temporal tolerance assigns higher attention to the best-aligned frames while EpiRef converges.</p>
+      </div>
+      <div class="module">
+        <span class="stage">Refinement · STCV attention · 3D</span>
+        <div class="head"><h3>U3DAL</h3><span class="full">Unidirectional 2D-to-3D Attention Layer</span></div>
+        <p>MVTracker aggregates 2D features for a 3D point from its K nearest unprojected pixels. This deterministic geometric sampling easily fails under unsynchronized inputs. U3DAL lets 3D embeddings capture multi-view 2D information in latent space. It is unidirectional (2D → 3D), preserving the 2D tokens built from 4D feature correlation within each video regardless of time offsets.</p>
+      </div>
+    </div>
+
+    <div class="cycle">
+      <svg viewBox="0 0 300 250" role="img" aria-label="EpiRef and STCV attention refine each other in a loop, M times">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a73e8"/></marker>
+          <linearGradient id="nodeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eaf4ff"/></linearGradient>
+        </defs>
+        <path d="M86 64 C 128 22, 172 22, 214 64" fill="none" stroke="#3d9bff" stroke-width="3" marker-end="url(#ah)"/>
+        <path d="M214 176 C 172 218, 128 218, 86 176" fill="none" stroke="#1560d0" stroke-width="3" marker-end="url(#ah)"/>
+        <text x="150" y="20" text-anchor="middle" font-size="11.5" fill="#3a4556">aligned time offsets τ</text>
+        <text x="150" y="238" text-anchor="middle" font-size="11.5" fill="#3a4556">refined 2D/3D trajectories</text>
+        <rect x="14" y="88" width="112" height="64" rx="14" fill="url(#nodeG)" stroke="#8ecfff" stroke-width="1.5"/>
+        <text x="70" y="117" text-anchor="middle" font-size="16" font-weight="700" fill="#1560d0">EpiRef</text>
+        <text x="70" y="137" text-anchor="middle" font-size="11" fill="#6a7587">time offsets</text>
+        <rect x="174" y="88" width="112" height="64" rx="14" fill="url(#nodeG)" stroke="#8ecfff" stroke-width="1.5"/>
+        <text x="230" y="117" text-anchor="middle" font-size="16" font-weight="700" fill="#1560d0">STCV</text>
+        <text x="230" y="137" text-anchor="middle" font-size="11" fill="#6a7587">2D/3D tracks</text>
+        <text x="150" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2d52">× M</text>
+      </svg>
+      <div>
+        <h3 class="sub-title" style="margin-top:0">A mutually beneficial cycle</h3>
+        <p>Inside every sliding window, EpiRef and the STCV attention network alternate for M iterations. Improved time offsets re-align the per-view 2D information and yield more accurate trajectories, and refined trajectories make the epipolar landscape sharper, which leads to more accurate time offsets.</p>
+      </div>
+    </div>
+
+    <figure class="figure card" style="max-width: 760px; margin-left: auto; margin-right: auto;">
+      <img src="static/images/trackingblock.png" width="2400" height="906" alt="STCV attention module with temporal, cross-view temporal, unidirectional 2D-to-3D and spatial attention layers." loading="lazy">
+      <figcaption><b>Figure 3. STCV attention module.</b> It newly contains (i) a Cross-View Temporal Attention Layer that allows each 2D view embedding to attend to temporally nearby embeddings of other 2D views, and (ii) a Unidirectional 2D-to-3D Attention Layer allowing the 3D stream to robustly aggregate 2D embeddings in latent space for high-fidelity tracking under unsynchronized multi-view inputs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================= RESULTS ======================= -->
+<section class="soft" id="results">
+  <div class="container">
+    <h2 class="sec-title">Results</h2>
+    <p class="sec-lead">Unsynchronized inputs are simulated with per-view offsets τ<sub>v</sub> ~ <i>N</i>(0, σ<sub>τ</sub><sup>2</sup>): σ<sub>τ</sub> = 5 frames at 12 fps (MV-Kubric2), 3 frames at 10 fps (DexYCB), and 12.5 frames at 30 fps (Panoptic Studio, Harmony4D, 3D-POP). Errors are in milliseconds regardless of frame rate.</p>
+
+    <h3 class="sub-title">Multi-view synchronization</h3>
+    <p class="sub-lead">SyncTAP estimates sub-frame offsets itself, while frame-level baselines rely on external foundation models as preprocessing.</p>
+    <div class="chart-card" id="sync-chart">
+      <div class="chart-ctrls">
+        <div class="pills" data-role="dataset"></div>
+        <div class="seg" data-role="metric"></div>
+      </div>
+      <div class="bars" data-role="bars"></div>
+      <div class="chart-foot"><span data-role="note"></span></div>
+    </div>
+
+    <h3 class="sub-title">Multi-view 3D point tracking</h3>
+    <p class="sub-lead">Cascaded baselines first synchronize with MASt3R or VisualSync and then track with MVTracker (original, or re-trained on MV-Kubric2 with the same setup as SyncTAP).</p>
+    <div class="chart-card" id="track-chart">
+      <div class="chart-ctrls">
+        <div class="pills" data-role="dataset"></div>
+        <div class="seg" data-role="metric"></div>
+      </div>
+      <div class="bars" data-role="bars"></div>
+      <div class="chart-foot"><span data-role="note"></span></div>
+    </div>
+
+    <h3 class="sub-title">Qualitative results</h3>
+    <p class="sub-lead">3D trajectories are projected onto novel viewpoints unseen in the 4-view inference inputs.</p>
+    <div class="tabs pills" data-tabs="qual">
+      <button class="on" data-tab="q1">MV-Kubric2 &amp; Panoptic</button>
+      <button data-tab="q2">DexYCB</button>
+      <button data-tab="q3">MV-Kubric2</button>
+      <button data-tab="q4">Panoptic · Juggle</button>
+      <button data-tab="q5">Panoptic · Tennis</button>
+    </div>
+    <div class="tab-panel on" data-panel="q1"><figure class="figure card"><img src="static/images/qualitative_3dtracking.jpg" width="2400" height="940" alt="Qualitative 3D tracking on MV-Kubric2 and Panoptic Studio" loading="lazy">
+      <figcaption>Our SyncTAP robustly estimates high-fidelity 3D trajectories for highly dynamic objects (1st row) and yields no ghosting artifacts of floating 3D trajectories (2nd row). Without synchronization, MVTracker aggregates spatially inconsistent 2D features and hallucinates trajectories in empty regions; VisualSync + MVTracker may suffer from inaccurate time offsets due to preprocessing with external models and its frame-level accuracy.</figcaption></figure></div>
+    <div class="tab-panel" data-panel="q2"><figure class="figure card"><img src="static/images/qualitative_dexycb.jpg" width="2400" height="1766" alt="Qualitative 3D tracking on DexYCB" loading="lazy">
+      <figcaption>On DexYCB, MVTracker without synchronization moves the cracker box too early because 2D features from future frames of another view interfere, and VisualSync + MVTracker fails to track the fast object because the offset is not correctly estimated. SyncTAP tracks the highly dynamic object without inter-frame interference.</figcaption></figure></div>
+    <div class="tab-panel" data-panel="q3"><figure class="figure card"><img src="static/images/qualitative_kubric.jpg" width="2400" height="1770" alt="Qualitative 3D tracking on MV-Kubric2" loading="lazy">
+      <figcaption>MV-Kubric2: SyncTAP robustly estimates high-fidelity 3D trajectories for highly dynamic objects (e.g., the blue basket).</figcaption></figure></div>
+    <div class="tab-panel" data-panel="q4"><figure class="figure card"><img src="static/images/qualitative_juggle.jpg" width="2400" height="1765" alt="Qualitative 3D tracking on Panoptic Studio, juggling" loading="lazy">
+      <figcaption>CMU Panoptic Studio: high-fidelity 3D trajectories for highly dynamic objects (e.g., the hand with purple/light-green trajectories and the ball with pink trajectories).</figcaption></figure></div>
+    <div class="tab-panel" data-panel="q5"><figure class="figure card"><img src="static/images/qualitative_tennis.jpg" width="2400" height="1761" alt="Qualitative 3D tracking on Panoptic Studio, tennis" loading="lazy">
+      <figcaption>CMU Panoptic Studio: high-fidelity 3D trajectories for highly dynamic objects (e.g., the tennis racket with pink trajectories).</figcaption></figure></div>
+
+    <h3 class="sub-title">Synchronization matters most for fast motion</h3>
+    <p class="sub-lead">Even a slight temporal misalignment causes large 3D deviations for fast-moving objects, so sub-frame synchronization pays off most on highly dynamic trajectories.</p>
+    <figure class="figure card"><img src="static/images/dyn_thres_graph.png" width="2400" height="717" alt="3D average Jaccard on dynamic trajectories versus motion threshold for MV-Kubric2 and Panoptic Studio" loading="lazy">
+      <figcaption><b>3D tracking performance (ψ<sub>aj</sub>) on dynamic 3D trajectories</b> for various amounts of trajectory movement on (a) MV-Kubric2 and (b) Panoptic Studio.</figcaption></figure>
+
+    <h3 class="sub-title">Ablations and analysis</h3>
+    <div class="tabs pills" data-tabs="abl" style="justify-content:flex-start">
+      <button class="on" data-tab="a1">Pipeline components</button>
+      <button data-tab="a2">Offset magnitude σ<sub>τ</sub></button>
+      <button data-tab="a3">Sub-frame offsets</button>
+    </div>
+    <div class="tab-panel on" data-panel="a1">
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="4" class="group">Modules</th><th colspan="4" class="group">3D tracking</th><th colspan="5" class="group">Synchronization</th></tr>
+          <tr><th class="group">EpiInit</th><th>EpiRef</th><th>CVTAL</th><th>U3DAL</th><th class="group">ψ<sub>aj</sub>↑</th><th>ψ<sub>pa</sub>↑</th><th>ψ<sub>oa</sub>↑</th><th>δ<sub>mte</sub>↓</th><th class="group">δ<sub>mean</sub>↓</th><th>δ<sub>median</sub>↓</th><th>δ<sub>std</sub>↓</th><th>A@100↑</th><th>A@500↑</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Baseline (MV-TAP + MVTracker)</td><td class="gl"></td><td></td><td></td><td></td><td class="gl">55.7</td><td>67.8</td><td>81.4</td><td>20.7</td><td class="gl">351.1</td><td>325.3</td><td>188.7</td><td>9.9</td><td>39.3</td></tr>
+          <tr><td>+ EpiRef</td><td class="gl"></td><td class="check">✓</td><td></td><td></td><td class="gl">61.9</td><td>72.8</td><td>87.4</td><td>15.2</td><td class="gl">93.8</td><td>79.0</td><td>62.9</td><td>46.6</td><td>81.2</td></tr>
+          <tr><td>+ EpiInit</td><td class="gl check">✓</td><td class="check">✓</td><td></td><td></td><td class="gl">65.1</td><td>75.3</td><td>88.8</td><td>14.5</td><td class="gl">31.6</td><td class="second">27.7</td><td>18.4</td><td>72.4</td><td>93.9</td></tr>
+          <tr><td>+ CVTAL</td><td class="gl check">✓</td><td class="check">✓</td><td class="check">✓</td><td></td><td class="gl second">66.4</td><td class="second">76.1</td><td class="second">89.7</td><td class="second">13.3</td><td class="gl second">30.7</td><td>28.3</td><td class="best">17.6</td><td class="best">73.3</td><td class="best">94.4</td></tr>
+          <tr class="ours"><td><b>+ U3DAL (SyncTAP, full)</b></td><td class="gl check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="gl best">67.9</td><td class="best">76.9</td><td class="best">91.9</td><td class="best">12.1</td><td class="gl best">30.2</td><td class="best">25.4</td><td class="second">18.2</td><td class="second">73.3</td><td class="second">94.1</td></tr>
+        </tbody>
+      </table></div>
+      <p class="table-note">MV-Kubric2. Adding EpiRef reduces δ<sub>mean</sub> by 73.3%, showing that the network learns synchronization from epipolar constraints; adding EpiInit reduces it by a further 66.3%. CVTAL benefits both tracking and synchronization, and U3DAL improves 3D tracking only, since it updates the 3D stream unidirectionally. <b>Bold</b>: best, <u>underline</u>: second best.</p>
+    </div>
+    <div class="tab-panel" data-panel="a2">
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th rowspan="2">σ<sub>τ</sub> (frames)</th><th colspan="4" class="group">3D tracking</th><th colspan="5" class="group">Synchronization</th></tr>
+          <tr><th class="group">ψ<sub>aj</sub>↑</th><th>ψ<sub>pa</sub>↑</th><th>ψ<sub>oa</sub>↑</th><th>δ<sub>mte</sub>↓</th><th class="group">δ<sub>mean</sub>↓</th><th>δ<sub>median</sub>↓</th><th>δ<sub>std</sub>↓</th><th>A@100↑</th><th>A@500↑</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0 (synchronized)</td><td class="gl best">69.8</td><td class="best">79.4</td><td class="best">92.7</td><td class="best">10.5</td><td class="gl best">16.9</td><td class="best">16.2</td><td class="best">6.5</td><td class="best">85.7</td><td class="best">97.1</td></tr>
+          <tr><td>2</td><td class="gl second">65.7</td><td class="second">77.0</td><td class="second">90.6</td><td class="second">12.1</td><td class="gl second">21.1</td><td class="second">18.9</td><td class="second">10.9</td><td class="second">81.4</td><td class="second">96.1</td></tr>
+          <tr class="ours"><td>5 (training setting)</td><td class="gl">62.0</td><td>73.6</td><td>90.2</td><td>15.8</td><td class="gl">30.2</td><td>25.4</td><td>18.2</td><td>73.3</td><td>94.1</td></tr>
+          <tr><td>10</td><td class="gl">58.4</td><td>70.8</td><td>89.7</td><td>18.2</td><td class="gl">53.9</td><td>37.2</td><td>44.4</td><td>64.1</td><td>89.6</td></tr>
+          <tr><td>15</td><td class="gl">57.4</td><td>69.9</td><td>89.3</td><td>20.2</td><td class="gl">72.0</td><td>54.4</td><td>54.2</td><td>58.7</td><td>87.1</td></tr>
+        </tbody>
+      </table></div>
+      <p class="table-note">MV-Kubric2 (12 fps). Trained only with σ<sub>τ</sub> = 5, SyncTAP keeps δ<sub>mean</sub> ≤ 72 ms (&lt; 1 frame) for all offset magnitudes and correctly estimates τ ≈ 0 for perfectly synchronized videos.</p>
+    </div>
+    <div class="tab-panel" data-panel="a3">
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="3" class="group">S = 1 (orig. fps)</th><th colspan="3" class="group">S = 2 (orig. fps / 2)</th><th colspan="3" class="group">S = 3 (orig. fps / 3)</th></tr>
+          <tr><th class="group">δ<sub>mean</sub>↓</th><th>δ<sub>median</sub>↓</th><th>A@100↑</th><th class="group">δ<sub>mean</sub>↓</th><th>δ<sub>median</sub>↓</th><th>A@100↑</th><th class="group">δ<sub>mean</sub>↓</th><th>δ<sub>median</sub>↓</th><th>A@100↑</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="10"><i>MV-Kubric2</i></td></tr>
+          <tr><td>No Sync</td><td class="gl">351.1</td><td>325.3</td><td>9.9</td><td class="gl">351.1</td><td>325.3</td><td>9.9</td><td class="gl">351.1</td><td>325.3</td><td>9.9</td></tr>
+          <tr><td>MASt3R</td><td class="gl">157.0</td><td>147.6</td><td>40.0</td><td class="gl">336.3</td><td>298.2</td><td>14.6</td><td class="gl">300.9</td><td>249.0</td><td>17.5</td></tr>
+          <tr><td>VisualSync</td><td class="gl second">94.4</td><td class="second">73.3</td><td class="second">56.9</td><td class="gl second">134.2</td><td class="second">101.4</td><td class="second">37.7</td><td class="gl second">258.7</td><td class="second">215.9</td><td class="second">19.3</td></tr>
+          <tr class="ours"><td><b>SyncTAP (Ours)</b></td><td class="gl best">30.2</td><td class="best">25.4</td><td class="best">73.3</td><td class="gl best">53.8</td><td class="best">40.0</td><td class="best">55.5</td><td class="gl best">83.3</td><td class="best">77.3</td><td class="best">40.5</td></tr>
+          <tr><td colspan="10"><i>CMU Panoptic Studio</i></td></tr>
+          <tr><td>No Sync</td><td class="gl">361.1</td><td>355.6</td><td>8.3</td><td class="gl second">361.1</td><td class="second">355.6</td><td>8.3</td><td class="gl second">361.1</td><td>355.6</td><td class="second">8.3</td></tr>
+          <tr><td>MASt3R</td><td class="gl">479.6</td><td>511.1</td><td>14.4</td><td class="gl">627.8</td><td>600.0</td><td>4.6</td><td class="gl">498.1</td><td>494.4</td><td>3.7</td></tr>
+          <tr><td>VisualSync</td><td class="gl second">168.5</td><td class="second">166.7</td><td class="second">31.5</td><td class="gl">609.3</td><td>527.8</td><td class="second">29.2</td><td class="gl">468.5</td><td class="second">338.9</td><td>5.6</td></tr>
+          <tr class="ours"><td><b>SyncTAP (Ours)</b></td><td class="gl best">29.4</td><td class="best">27.5</td><td class="best">70.9</td><td class="gl best">21.2</td><td class="best">14.8</td><td class="best">80.0</td><td class="gl best">20.8</td><td class="best">20.7</td><td class="best">79.9</td></tr>
+        </tbody>
+      </table></div>
+      <p class="table-note">Input frames are downsampled with stride S, so a 1-frame offset at the original frame rate becomes a 0.33-frame offset at S = 3. VisualSync degrades severely for S &gt; 1 due to its frame-level alignment, while SyncTAP captures sub-frame offsets.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DATASET ======================= -->
+<section id="mvkubric2">
+  <div class="container">
+    <h2 class="sec-title">MV-Kubric2 Dataset</h2>
+    <p class="sec-lead">MV-Kubric videos are 24 frames long, too short to simulate unsynchronized inputs with diverse offset ranges. MV-Kubric2 provides longer multi-view videos for training and evaluating synchronization and tracking together.</p>
+    <div class="ds">
+      <div>
+        <div class="ds-nums">
+          <div><b>5,265</b><span>scenes</span></div>
+          <div><b>10</b><span>views per scene</span></div>
+          <div><b>48</b><span>frames per view at 12 fps</span></div>
+          <div><b>512 × 512</b><span>resolution</span></div>
+        </div>
+        <div class="split" role="img" aria-label="Split: 5,100 train, 82 validation, 83 test scenes">
+          <i style="flex:5100; background:#3d9bff"></i><i style="flex:82; min-width:6px; background:#8ecfff"></i><i style="flex:83; min-width:6px; background:#0b4aa2"></i>
+        </div>
+        <div class="split-legend"><span><i style="background:#3d9bff"></i>Train 5,100</span><span><i style="background:#8ecfff"></i>Validation 82</span><span><i style="background:#0b4aa2"></i>Test 83</span></div>
+      </div>
+      <div>
+        <p>Generated with the MV-Kubric pipeline on Blender, which renders photo-realistic multi-view synthetic videos with ground-truth annotations. Disjoint random seeds for options with randomness, such as asset selection and camera placement, prevent repeated scenes across the training, validation, and test sets.</p>
+        <p class="note">Dataset release: TBD.</p>
+      </div>
+    </div>
+    <div class="ann">
+      <h3 class="sub-title">Annotations</h3>
+      <p class="sub-lead">Example: MV-Kubric2 training scene 10484. Select an annotation.</p>
+      <div class="tabs pills" data-tabs="ann" style="justify-content:flex-start">
+        <button class="on" data-tab="rgb">RGB</button>
+        <button data-tab="depth">Depth</button>
+        <button data-tab="cameras">Camera intrinsics &amp; extrinsics</button>
+        <button data-tab="tracks2d">2D trajectories &amp; occlusion</button>
+        <button data-tab="tracks3d">3D trajectories</button>
+        <button data-tab="segmentation">Segmentation</button>
+      </div>
+      <div class="tab-panel on" data-panel="rgb"><figure class="figure card"><img src="static/images/mvkubric2/rgb.jpg" width="1584" height="384" alt="RGB frames of 4 of the 10 views at the same timestamp" loading="eager"><figcaption><b>RGB.</b> Photo-realistic frames from 4 of the 10 views at the same timestamp.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="depth"><figure class="figure card"><img src="static/images/mvkubric2/depth.jpg" width="1584" height="462" alt="Depth maps of 4 views, near in red and far in blue" loading="lazy"><figcaption><b>Depth.</b> Per-view absolute depth maps: the distance from the camera to each pixel in meters (float32). All views share one log-scaled color range, so the same color means the same distance: near in red, far in blue.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="cameras"><figure class="figure card"><img src="static/images/mvkubric2/cameras.jpg" width="1584" height="640" alt="The 10 static cameras around the scene" loading="lazy"><figcaption><b>Camera intrinsics &amp; extrinsics.</b> The 10 static cameras placed around the scene, drawn as frustums with the scene points.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="tracks2d"><figure class="figure card"><img src="static/images/mvkubric2/tracks2d.jpg" width="1584" height="384" alt="2D trajectories with occlusion in 4 views" loading="lazy"><figcaption><b>2D trajectories &amp; occlusion.</b> Ground-truth 2D trajectories over frames 4–12 in each view; filled dots are visible points, hollow dots are occluded points.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="tracks3d"><figure class="figure card"><img src="static/images/mvkubric2/tracks3d.jpg" width="1584" height="640" alt="World-space 3D trajectories" loading="lazy"><figcaption><b>3D trajectories.</b> World-space 3D trajectories of dynamic points over all 48 frames.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="segmentation"><figure class="figure card"><img src="static/images/mvkubric2/segmentation.jpg" width="1584" height="384" alt="Instance segmentation masks of 4 views" loading="lazy"><figcaption><b>Segmentation.</b> Per-view instance segmentation masks.</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= BIBTEX ======================= -->
+<section class="soft" id="bibtex">
+  <div class="container">
+    <h2 class="sec-title">BibTeX</h2>
+    <div class="bib text">
+      <button class="ctrl" id="copy-bib">Copy</button>
+<pre id="bib-text">@article{yu2026synctap,
+  title   = {SyncTAP: Tracking Any Point from Unsynchronized Multi-View Videos},
+  author  = {Yu, Semyeong and Moon, Jaeho and Kim, Munchurl},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">© 2026 SyncTAP authors · Korea Advanced Institute of Science and Technology (KAIST)</div>
+</footer>
+
+<dialog class="zoom" id="zoom" aria-label="Enlarged image">
+  <button class="zoom-close" aria-label="Close" title="Close">×</button>
+  <div class="zoom-stage"><img alt=""></div>
+</dialog>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="static/js/main.js"></script>
+<script defer src="static/data/scene10484.js"></script>
+<script defer src="static/js/task_anim.js"></script>
+<script defer src="static/js/sync_demo.js"></script>
+</body>
+</html>
