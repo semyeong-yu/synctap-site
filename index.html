@@ -100,7 +100,7 @@
 <section id="task">
   <div class="container">
     <h2 class="sec-title">Task</h2>
-    <p class="sec-lead">From unsynchronized multi-view videos with known cameras and depth, SyncTAP recovers when each video was recorded (per-view time offsets) and tracks every query point in all views and in 3D, with one-to-one correspondence.</p>
+    <p class="sec-lead">From unsynchronized multi-view videos with known cameras and depth, SyncTAP recovers when each video was recorded (per-view time offsets) and tracks every query point in all 2D views and in 3D with one-to-one correspondence.</p>
     <div class="task">
       <button class="icon-btn task-play" id="task-play" aria-label="Pause" title="Pause">
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
@@ -120,10 +120,10 @@
       <div class="task-block">
         <div class="task-head"><span class="io out">Output</span>Time offsets and one-to-one 2D/3D trajectories</div>
         <canvas id="task-out" width="640" height="392" aria-label="Output: per-view time offsets, 2D trajectories in every view and 3D trajectories"></canvas>
-        <div class="task-extra">① per-view time offsets τ<sub>v</sub> · ② 2D trajectories in every view · ③ 3D trajectories; one color = one point</div>
+        <div class="task-extra">① per-view time offsets τ<sub>v</sub> · ② 2D trajectories · ③ 3D trajectories</div>
       </div>
     </div>
-    <p class="note" style="text-align:center"><b style="color:#e69a00">★</b> marks the same moment (the toy hits the ground): at different frames in the input videos, at one time after synchronization.<br>Illustration on an MV-Kubric2 scene with ground-truth trajectories; the time offsets are simulated.</p>
+    <p class="note" style="text-align:center"><b style="color:#e69a00">★</b> marks the same moment when the toy hits the ground. Illustration is given for an MV-Kubric2 scene with ground-truth trajectories.</p>
   </div>
 </section>
 
@@ -131,13 +131,13 @@
 <section class="soft" id="video">
   <div class="container">
     <h2 class="sec-title">Demo Video</h2>
-    <p class="sec-lead">3D trajectories projected onto novel viewpoints that are not among the 4 unsynchronized input views.</p>
+    <p class="sec-lead">3D trajectories projected onto novel viewpoints.</p>
     <figure class="figure card video-wrap">
       <video controls preload="metadata" playsinline poster="static/images/demo_poster.jpg">
         <source src="static/videos/demo.mp4" type="video/mp4">
         Your browser does not support HTML5 video. <a href="static/videos/demo.mp4">Download the video</a>.
       </video>
-      <figcaption>Qualitative comparison on five scenes: <b>Ground-Truth</b>, <b>No Sync. + MVTracker</b>, <b>VisualSync + MVTracker</b>, and <b>Ours (SyncTAP)</b>.</figcaption>
+      <figcaption>Qualitative comparison on five scenes: <b>Ground-Truth</b>, <b>No Sync. + MVTracker</b>, <b>VisualSync + MVTracker</b>, and <b>Ours (SyncTAP)</b> for each column.</figcaption>
     </figure>
   </div>
 </section>
@@ -147,10 +147,10 @@
   <div class="container">
     <h2 class="sec-title">Abstract</h2>
     <div class="text justify">
-      <p>Multi-view 3D point tracking is an important prior to understand dynamic 3D scenes, but typically assumes temporally aligned input videos. Even small time offsets collapse the underlying epipolar geometry, disrupting cross-view feature aggregation and severely degrading tracking performance. We propose <b>SyncTAP</b>, the first unified tracking framework that jointly estimates sub-frame per-view time offsets and high-fidelity one-to-one correspondent 2D/3D trajectories from unsynchronized multi-view videos. First, our <i>Epipolar-based Time Offset Initialization (EpiInit)</i> analytically finds initial time offsets using an epipolar constraint and a 2nd-order Taylor approximation. Then, a transformer-based refinement stage alternates two operations: (i) an <i>Epipolar-based Time Offset Refinement (EpiRef)</i> module updates time offsets via Sampson error landscapes; (ii) a <i>Spatio-Temporal-Cross-View (STCV) attention</i> module refines 2D/3D trajectories by introducing novel attention layers for robust feature aggregation under temporal misalignment. This joint optimization yields a mutually beneficial cycle between synchronization accuracy and tracking accuracy. Extensive experiments demonstrate that our SyncTAP achieves sub-frame synchronization accuracy, <i>significantly</i> outperforming SOTA visual-based synchronization method and establishing a robust new baseline for multi-view tracking under unsynchronized conditions.</p>
+      <p>Multi-view 3D point tracking is an important prior to understand dynamic 3D scenes, but typically assumes temporally aligned input videos. Even small time offsets collapse the underlying epipolar geometry, disrupting cross-view feature aggregation and severely degrading tracking performance. We propose <b>SyncTAP</b>, the first unified tracking framework that jointly estimates sub-frame per-view time offsets and high-fidelity one-to-one correspondent 2D/3D trajectories from unsynchronized multi-view videos. First, our <b>Epipolar-based Time Offset Initialization (EpiInit)</b> analytically finds initial time offsets using an epipolar constraint and a 2nd-order Taylor approximation. Then, a transformer-based refinement stage alternates two operations: (i) an <b>Epipolar-based Time Offset Refinement (EpiRef)</b> module updates time offsets via Sampson error landscapes; (ii) a <b>Spatio-Temporal-Cross-View (STCV) attention</b> module refines 2D/3D trajectories by introducing novel attention layers for robust feature aggregation under temporal misalignment. This joint optimization yields a mutually beneficial cycle between synchronization accuracy and tracking accuracy. Extensive experiments demonstrate that our SyncTAP achieves sub-frame synchronization accuracy, <i>significantly</i> outperforming SOTA visual-based synchronization method and establishing a robust new baseline for multi-view tracking under unsynchronized conditions.</p>
     </div>
     <div class="stats">
-      <div class="stat"><div class="num">30.2 ms</div><div class="lbl">Synchronization error</div><div class="sub">δ<sub>mean</sub> on MV-Kubric2 (0.36 frames at 12 fps) for inputs offset by 351.1 ms on average</div></div>
+      <div class="stat"><div class="num">30.2 ms</div><div class="lbl">Sub-frame synchronization error</div><div class="sub">δ<sub>mean</sub> = 30.2 ms on MV-Kubric2<br>(= 0.36 frames at 12 fps)</div></div>
       <div class="stat"><div class="num">−68.0%</div><div class="lbl">vs. VisualSync</div><div class="sub">δ<sub>mean</sub> 94.4 → 30.2 ms on MV-Kubric2</div></div>
       <div class="stat"><div class="num">5 / 5</div><div class="lbl">Benchmarks, best sync</div><div class="sub">MV-Kubric2, Panoptic Studio, DexYCB, 3D-POP and Harmony4D, in all five sync metrics</div></div>
     </div>
@@ -161,7 +161,7 @@
 <section class="soft" id="trajectory-demo">
   <div class="container">
     <h2 class="sec-title">Reading Time from a Trajectory</h2>
-    <p class="sec-lead">A point seen by two cameras at the same instant must lie on corresponding epipolar lines. With unsynchronized videos it does not, but its trajectory tells <i>when</i> it will. Drag the candidate offset: the epipolar error vanishes only at the true offset, the geometric cue that SyncTAP's EpiInit and EpiRef build on.</p>
+    <p class="sec-lead">A point pair seen by two cameras at the same timestamp must lie on corresponding epipolar lines. It does not satisfy with unsynchronized videos, but its trajectory tells <i>when</i> it will.<br><b>Drag</b> the candidate offset: the epipolar error vanishes only at the true offset, which provides a geometric cue that SyncTAP's EpiInit and EpiRef build on.</p>
 
     <div class="demo" id="demo">
       <div class="demo-views">
@@ -194,7 +194,7 @@
         <span><i class="dot" style="background:#1a73e8"></i><span>x<sub>j</sub> at candidate τ</span></span>
         <span><i class="dot" style="background:#9fb0c4"></i><span>x<sub>j</sub> without sync (τ = 0)</span></span>
       </div>
-      <p class="note">Ground-truth trajectory of one point in two of the ten views of an MV-Kubric2 scene (12 fps); the offset of the second view is simulated and sub-frame candidates interpolate the trajectory. Press ▶ to play the scene.</p>
+      <p class="note">Ground-truth trajectory of a point pair in two of the ten views of an MV-Kubric2 scene (12 fps). Sub-frame candidates interpolate the trajectory. <b>Press</b> ▶ to play the scene.</p>
     </div>
   </div>
 </section>
