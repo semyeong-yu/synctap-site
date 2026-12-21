@@ -217,28 +217,33 @@
         <div class="eq">$$\Big(\mathbf{x}_j + \mathbf{v}_j T_{ij} + \tfrac{1}{2}\mathbf{a}_j T_{ij}^2\Big)^{\!\top}\mathbf{F}_{ij}\,\mathbf{x}_i \approx 0$$</div>
         <div class="eq">$$\Rightarrow\;\; T_{ij} = \frac{-2C}{B + \operatorname{sign}(B)\sqrt{B^2-4AC}}$$</div>
         <p class="eq-note">with A = ½ a<sub>j</sub><sup>⊤</sup>F<sub>ij</sub>x<sub>i</sub>, B = v<sub>j</sub><sup>⊤</sup>F<sub>ij</sub>x<sub>i</sub>, C = x<sub>j</sub><sup>⊤</sup>F<sub>ij</sub>x<sub>i</sub>, where v<sub>j</sub> and a<sub>j</sub> are the velocity and acceleration of the track.</p>
-        <p><b>Global-fitting.</b> The mode of an orthogonality-weighted histogram gives one offset per view pair, and a weighted Laplacian solve turns all pairs into per-view offsets (Camera 1 is the reference):</p>
+        <p><b>Global-fitting.</b> The mode of an orthogonality-weighted histogram gives one offset per view pair, and a weighted Laplacian system solves view-pairwise offsets into per-view offsets (Camera 1 is the reference view with τ<sub>1</sub> = 0):</p>
         <div class="eq">$$E(\Delta\tau^0) = \sum_{j=1}^{V}\sum_{i\neq j} W_{ij}\big(\Delta\tau^0_i - \Delta\tau^0_j - T_{ij}\big)^2$$</div>
         <p>The two steps alternate until convergence; most MV-Kubric2 samples converge within about 4 iterations.</p>
       </div>
       <div class="module">
         <span class="stage">Refinement · time offsets</span>
         <div class="head"><h3>EpiRef</h3><span class="full">Epipolar-based Time Offset Refinement</span></div>
-        <p>Around the current estimate, candidates τ<sub>j</sub><sup>(m)</sup> + δ·s are scored by the Sampson error of view j against every other view, forming a local epipolar landscape, analogous to the local correlation landscapes of recent 2D point trackers:</p>
+        <p>Around the current estimate at m-th iteration, candidates τ<sub>j</sub><sup>(m)</sup> + δ·s are scored by the Sampson error of view j against every other view, forming a local epipolar landscape:</p>
         <div class="eq">$$E_{\text{Sam}} = \frac{\big(\mathbf{x}_j(t_{\text{cand}})^{\top}\mathbf{F}_{ij}\,\mathbf{x}_i(t_i)\big)^2}{\|\mathbf{F}_{ij}\mathbf{x}_i(t_i)\|_{1,2}^2 + \|\mathbf{F}_{ij}^{\top}\mathbf{x}_j(t_{\text{cand}})\|_{1,2}^2}$$</div>
         <p>The pairwise landscapes are embedded and summed per view, concatenated with the current offset and the number of views sharing valid point pairs, and a view-attention layer predicts the residual Δτ<sub>j</sub><sup>(m+1)</sup>.</p>
       </div>
       <div class="module">
-        <span class="stage">Refinement · STCV attention · 2D</span>
+        <span class="stage">Refinement · STCV attention · 2D trajectory</span>
         <div class="head"><h3>CVTAL</h3><span class="full">Cross-View Temporal Attention Layer</span></div>
-        <p>MV-TAP attends across views at the same frame index, but unsynchronized frames with the same index no longer share a timestamp. CVTAL lets each 2D view attend to a local temporal neighborhood (±ρ frames) of the other views under the current offsets τ<sub>v</sub><sup>(m)</sup>. This cross-view temporal tolerance assigns higher attention to the best-aligned frames while EpiRef converges.</p>
+        <p>MV-TAP attends across views at the same frame index, but unsynchronized frames with the same frame index no longer share the same physical timestamp. CVTAL lets each 2D view embedding attend to a local temporal neighborhood (±ρ frames) of the other views under the current offsets τ<sub>v</sub><sup>(m)</sup>. This cross-view temporal tolerance assigns higher attention to the best-aligned frames while EpiRef converges.</p>
       </div>
       <div class="module">
-        <span class="stage">Refinement · STCV attention · 3D</span>
+        <span class="stage">Refinement · STCV attention · 3D trajectory</span>
         <div class="head"><h3>U3DAL</h3><span class="full">Unidirectional 2D-to-3D Attention Layer</span></div>
-        <p>MVTracker aggregates 2D features for a 3D point from its K nearest unprojected pixels. This deterministic geometric sampling easily fails under unsynchronized inputs. U3DAL lets 3D embeddings capture multi-view 2D information in latent space. It is unidirectional (2D → 3D), preserving the 2D tokens built from 4D feature correlation within each video regardless of time offsets.</p>
+        <p>MVTracker aggregates 2D features for a 3D tracking point from its K nearest unprojected pixels. This deterministic geometric sampling easily fails under unsynchronized point cloud inputs. U3DAL lets 3D embeddings capture multi-view 2D information in latent space. It is unidirectional (2D → 3D), preserving the 2D tokens built from 4D feature correlation within each video regardless of time offsets.</p>
       </div>
     </div>
+
+    <figure class="figure card" style="max-width: 760px; margin-left: auto; margin-right: auto;">
+      <img src="static/images/trackingblock.png" width="2400" height="906" alt="STCV attention module with temporal, cross-view temporal, unidirectional 2D-to-3D and spatial attention layers." loading="lazy">
+      <figcaption><b>Figure 3. STCV attention module.</b> It newly contains (i) a Cross-View Temporal Attention Layer that allows each 2D view embedding to attend to temporally nearby embeddings of other 2D views, and (ii) a Unidirectional 2D-to-3D Attention Layer allowing the 3D stream to robustly aggregate 2D embeddings in latent space for high-fidelity tracking under unsynchronized multi-view inputs.</figcaption>
+    </figure>
 
     <div class="cycle">
       <svg viewBox="0 0 300 250" role="img" aria-label="EpiRef and STCV attention refine each other in a loop, M times">
@@ -264,10 +269,6 @@
       </div>
     </div>
 
-    <figure class="figure card" style="max-width: 760px; margin-left: auto; margin-right: auto;">
-      <img src="static/images/trackingblock.png" width="2400" height="906" alt="STCV attention module with temporal, cross-view temporal, unidirectional 2D-to-3D and spatial attention layers." loading="lazy">
-      <figcaption><b>Figure 3. STCV attention module.</b> It newly contains (i) a Cross-View Temporal Attention Layer that allows each 2D view embedding to attend to temporally nearby embeddings of other 2D views, and (ii) a Unidirectional 2D-to-3D Attention Layer allowing the 3D stream to robustly aggregate 2D embeddings in latent space for high-fidelity tracking under unsynchronized multi-view inputs.</figcaption>
-    </figure>
   </div>
 </section>
 
@@ -289,7 +290,7 @@
     </div>
 
     <h3 class="sub-title">Multi-view 3D point tracking</h3>
-    <p class="sub-lead">Cascaded baselines first synchronize with MASt3R or VisualSync and then track with MVTracker (original, or re-trained on MV-Kubric2 with the same setup as SyncTAP).</p>
+    <p class="sub-lead">Cascaded baselines first synchronize with MASt3R or VisualSync, and then track with MVTracker (original, or re-trained on MV-Kubric2 with the same setup as SyncTAP).</p>
     <div class="chart-card" id="track-chart">
       <div class="chart-ctrls">
         <div class="pills" data-role="dataset"></div>
@@ -320,7 +321,7 @@
       <figcaption>CMU Panoptic Studio: high-fidelity 3D trajectories for highly dynamic objects (e.g., the tennis racket with pink trajectories).</figcaption></figure></div>
 
     <h3 class="sub-title">Synchronization matters most for fast motion</h3>
-    <p class="sub-lead">Even a slight temporal misalignment causes large 3D deviations for fast-moving objects, so sub-frame synchronization pays off most on highly dynamic trajectories.</p>
+    <p class="sub-lead">Even a slight temporal misalignment causes large 3D deviations for fast-moving objects, so sub-frame synchronization is especially effective on highly dynamic trajectories.</p>
     <figure class="figure card"><img src="static/images/dyn_thres_graph.png" width="2400" height="717" alt="3D average Jaccard on dynamic trajectories versus motion threshold for MV-Kubric2 and Panoptic Studio" loading="lazy">
       <figcaption><b>3D tracking performance (ψ<sub>aj</sub>) on dynamic 3D trajectories</b> for various amounts of trajectory movement on (a) MV-Kubric2 and (b) Panoptic Studio.</figcaption></figure>
 
@@ -344,7 +345,7 @@
           <tr class="ours"><td><b>+ U3DAL (SyncTAP, full)</b></td><td class="gl check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="gl best">67.9</td><td class="best">76.9</td><td class="best">91.9</td><td class="best">12.1</td><td class="gl best">30.2</td><td class="best">25.4</td><td class="second">18.2</td><td class="second">73.3</td><td class="second">94.1</td></tr>
         </tbody>
       </table></div>
-      <p class="table-note">MV-Kubric2. Adding EpiRef reduces δ<sub>mean</sub> by 73.3%, showing that the network learns synchronization from epipolar constraints; adding EpiInit reduces it by a further 66.3%. CVTAL benefits both tracking and synchronization, and U3DAL improves 3D tracking only, since it updates the 3D stream unidirectionally. <b>Bold</b>: best, <u>underline</u>: second best.</p>
+      <p class="table-note">MV-Kubric2. Adding EpiRef reduces δ<sub>mean</sub> by 73.3%, showing that the network learns synchronization from epipolar constraints; adding EpiInit reduces it by a further 66.3%. CVTAL benefits both tracking and synchronization, and U3DAL improves 3D tracking only since it updates the 3D stream unidirectionally. <b>Bold</b>: best, <u>underline</u>: second best.</p>
     </div>
     <div class="tab-panel" data-panel="a2">
       <div class="table-wrap"><table>
@@ -390,7 +391,7 @@
 <section id="mvkubric2">
   <div class="container">
     <h2 class="sec-title">MV-Kubric2 Dataset</h2>
-    <p class="sec-lead">MV-Kubric videos are 24 frames long, too short to simulate unsynchronized inputs with diverse offset ranges. MV-Kubric2 provides longer multi-view videos for training and evaluating synchronization and tracking together.</p>
+    <p class="sec-lead">MV-Kubric videos are 24 frames long, which is too short to simulate unsynchronized inputs with diverse offset ranges. We generate <b>MV-Kubric2</b> to provide longer (48 frames) multi-view videos for training a tracking model robust to unsynchronized videos.</p>
     <div class="ds">
       <div>
         <div class="ds-nums">
@@ -405,7 +406,7 @@
         <div class="split-legend"><span><i style="background:#3d9bff"></i>Train 5,100</span><span><i style="background:#8ecfff"></i>Validation 82</span><span><i style="background:#0b4aa2"></i>Test 83</span></div>
       </div>
       <div>
-        <p>Generated with the MV-Kubric pipeline on Blender, which renders photo-realistic multi-view synthetic videos with ground-truth annotations. Disjoint random seeds for options with randomness, such as asset selection and camera placement, prevent repeated scenes across the training, validation, and test sets.</p>
+        <p>MV-Kubric2 is generated with the MV-Kubric pipeline using Blender from the MVTracker code. It renders photo-realistic multi-view synthetic videos with ground-truth annotations. Disjoint random seeds for randomness, such as asset selection and camera placement, prevent repeated scenes across the training, validation, and test sets.</p>
         <p class="note">Dataset release: TBD.</p>
       </div>
     </div>
@@ -422,10 +423,10 @@
       </div>
       <div class="tab-panel on" data-panel="rgb"><figure class="figure card"><img src="static/images/mvkubric2/rgb.jpg" width="1584" height="384" alt="RGB frames of 4 of the 10 views at the same timestamp" loading="eager"><figcaption><b>RGB.</b> Photo-realistic frames from 4 of the 10 views at the same timestamp.</figcaption></figure></div>
       <div class="tab-panel" data-panel="depth"><figure class="figure card"><img src="static/images/mvkubric2/depth.jpg" width="1584" height="462" alt="Depth maps of 4 views, near in red and far in blue" loading="lazy"><figcaption><b>Depth.</b> Per-view absolute depth maps: the distance from the camera to each pixel in meters (float32). All views share one log-scaled color range, so the same color means the same distance: near in red, far in blue.</figcaption></figure></div>
-      <div class="tab-panel" data-panel="cameras"><figure class="figure card"><img src="static/images/mvkubric2/cameras.jpg" width="1584" height="640" alt="The 10 static cameras around the scene" loading="lazy"><figcaption><b>Camera intrinsics &amp; extrinsics.</b> The 10 static cameras placed around the scene, drawn as frustums with the scene points.</figcaption></figure></div>
-      <div class="tab-panel" data-panel="tracks2d"><figure class="figure card"><img src="static/images/mvkubric2/tracks2d.jpg" width="1584" height="384" alt="2D trajectories with occlusion in 4 views" loading="lazy"><figcaption><b>2D trajectories &amp; occlusion.</b> Ground-truth 2D trajectories over frames 4–12 in each view; filled dots are visible points, hollow dots are occluded points.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="cameras"><figure class="figure card"><img src="static/images/mvkubric2/cameras.jpg" width="1584" height="640" alt="The 10 static cameras around the scene" loading="lazy"><figcaption><b>Camera intrinsics &amp; extrinsics.</b> The 10 static cameras placed around the scene.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="tracks2d"><figure class="figure card"><img src="static/images/mvkubric2/tracks2d.jpg" width="1584" height="384" alt="2D trajectories with occlusion in 4 views" loading="lazy"><figcaption><b>2D trajectories &amp; occlusion.</b> Ground-truth 2D trajectories over frames 4–12 in each view. Filled dots are visible points, and empty dots are occluded points.</figcaption></figure></div>
       <div class="tab-panel" data-panel="tracks3d"><figure class="figure card"><img src="static/images/mvkubric2/tracks3d.jpg" width="1584" height="640" alt="World-space 3D trajectories" loading="lazy"><figcaption><b>3D trajectories.</b> World-space 3D trajectories of dynamic points over all 48 frames.</figcaption></figure></div>
-      <div class="tab-panel" data-panel="segmentation"><figure class="figure card"><img src="static/images/mvkubric2/segmentation.jpg" width="1584" height="384" alt="Instance segmentation masks of 4 views" loading="lazy"><figcaption><b>Segmentation.</b> Per-view instance segmentation masks.</figcaption></figure></div>
+      <div class="tab-panel" data-panel="segmentation"><figure class="figure card"><img src="static/images/mvkubric2/segmentation.jpg" width="1584" height="384" alt="Instance segmentation masks of 4 views" loading="lazy"><figcaption><b>Segmentation.</b> Per-view instance segmentation masks (although SyncTAP does not use them).</figcaption></figure></div>
     </div>
   </div>
 </section>
